@@ -226,7 +226,7 @@ body{line-height:1.65}
 </head>
 <body>
 <div class="app">
-  <div class="ver" id="appVer">V.23 พ.ย. 22:12</div>
+  <div class="ver" id="appVer">V.29 พ.ย.</div>
   <div class="top">
     <div class="brand">แลปกริ๊ง · ปฏิบัติการชีววิทยาทั่วไป<small>LAB PRACTICAL SIMULATOR · 122-112</small></div>
     <div class="sp"></div>
@@ -240,6 +240,7 @@ body{line-height:1.65}
       <h2>ซ้อมสอบแบบสเตชัน</h2>
       <p class="lead">หนึ่งสเตชันมีภาพหนึ่งภาพกับคำถามหนึ่งข้อ หมดเวลาจะมีเสียงกริ๊งแล้วข้ามไปสเตชันถัดไปเอง ครบแล้วจึงดูเฉลย · ตาม มคอ.3 แลปกริ๊งสอบสัปดาห์ที่ 16 คิดเป็น 15% ของคะแนน</p>
 
+      <p class="hint">★ = ตัวเลือกที่แนะนำ ให้เหมือนสอบจริง</p>
       <div class="grp"><h3>หัวข้อ (Topic)</h3><div class="tgrid" id="topicBox"></div></div>
       <div class="grp"><h3>ชนิดภาพ</h3><div class="seg" id="segPic"></div></div>
       <div class="grp"><h3>จำนวนสเตชัน</h3><div class="seg" id="segCount"></div></div>
@@ -1377,9 +1378,10 @@ function phNotes(keys){const ks=[...new Set(keys)].filter(k=>UNOTE[k]);if(!ks.le
 /* ===================== App ===================== */
 const $=id=>document.getElementById(id);
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const DEF={topics:Object.keys(TOPICS),count:20,sec:45,mode:"exam",write:false,snd:true,pic:"all"};
+const SIMT=["plant","animal","div","bio"];
+const DEF={topics:SIMT.slice(),count:0,sec:45,mode:"exam",write:false,snd:true,pic:"real"};
 let cfg=Object.assign({},DEF,LS.get("lk-cfg",{}));
-cfg.topics=cfg.topics.filter(t=>TOPICS[t]);if(!cfg.topics.length)cfg.topics=Object.keys(TOPICS);
+cfg.topics=cfg.topics.filter(t=>SIMT.includes(t));if(!cfg.topics.length)cfg.topics=SIMT.slice();
 const shuffle=a=>{const b=a.slice();for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b};
 const strip=h=>h.replace(/<[^>]+>/g,"");
 
@@ -1388,13 +1390,13 @@ function picOK(s){return cfg.pic==="all"||(cfg.pic==="real"?!!s.real:!s.real)}
 function avail(){return ST.filter(s=>cfg.topics.includes(s.t)&&picOK(s))}
 function renderSetup(){
  const tb=$("topicBox");tb.innerHTML="";
- Object.entries(TOPICS).forEach(([k,[en,th]])=>{const c=ST.filter(s=>s.t===k&&picOK(s)).length;const b=document.createElement("button");b.type="button";b.className="tbtn";b.setAttribute("aria-pressed",String(cfg.topics.includes(k)));b.innerHTML=`<b>${en}</b> <span>${th} · ${c}</span>`;b.onclick=()=>{cfg.topics=cfg.topics.includes(k)?cfg.topics.filter(x=>x!==k):cfg.topics.concat(k);LS.set("lk-cfg",cfg);renderSetup()};tb.appendChild(b)});
- seg($("segPic"),[["all","ทั้งหมด"],["real","ภาพจริงจากแลป"],["draw","ภาพวาด"]],"pic");
- seg($("segCount"),[[10,"10"],[20,"20"],[30,"30"],[0,"ทั้งหมด"]],"count");
+ Object.entries(TOPICS).filter(([k])=>SIMT.includes(k)).forEach(([k,[en,th]])=>{const c=ST.filter(s=>s.t===k&&picOK(s)).length;const b=document.createElement("button");b.type="button";b.className="tbtn";b.setAttribute("aria-pressed",String(cfg.topics.includes(k)));b.innerHTML=`<b>${en}</b> <span>${th} · ${c}</span>`;b.onclick=()=>{cfg.topics=cfg.topics.includes(k)?cfg.topics.filter(x=>x!==k):cfg.topics.concat(k);LS.set("lk-cfg",cfg);renderSetup()};tb.appendChild(b)});
+ seg($("segPic"),[["all","ทั้งหมด"],["real","ภาพจริงจากแลป ★"],["draw","ภาพวาด"]],"pic");
+ seg($("segCount"),[[10,"10"],[20,"20"],[30,"30"],[0,"ทั้งหมด ★"]],"count");
  seg($("segSec"),[[30,"30"],[45,"45"],[60,"60"],[90,"90"]],"sec");
- seg($("segMode"),[["exam","สอบจริง · จับเวลา"],["prac","ฝึกทีละข้อ · เฉลยทันที"]],"mode");
+ seg($("segMode"),[["exam","สอบจริง · จับเวลา ★"],["prac","ฝึกทีละข้อ · เฉลยทันที"]],"mode");
  seg($("segAns"),[[false,"เลือกตอบ"],[true,"เขียนตอบเอง"]],"write");
- seg($("segSnd"),[[true,"เปิด"],[false,"ปิด"]],"snd");
+ seg($("segSnd"),[[true,"เปิด ★"],[false,"ปิด"]],"snd");
  const N=avail().length;$("poolChip").innerHTML=`<span class="mono">${ST.length}</span> สเตชันในคลัง`;
  $("bStart").disabled=!N;$("startNote").textContent=N?`พร้อม ${cfg.count&&cfg.count<N?cfg.count:N} จาก ${N} สเตชันในหัวข้อที่เลือก`:"เลือกอย่างน้อย 1 หัวข้อ";
  document.querySelectorAll("#segSec button").forEach(b=>b.disabled=cfg.mode!=="exam");$("secHint").textContent=cfg.mode==="exam"?"":"โหมดฝึกทีละข้อไม่จับเวลา · เลือกโหมด “สอบจริง · จับเวลา” ด้านล่างก่อน จึงตั้งเวลาได้";
