@@ -186,6 +186,7 @@ textarea{width:100%;min-height:110px;border:1.5px solid var(--line);border-radiu
 .ctab td div{white-space:nowrap;line-height:1.5}
 .ctab .stp{color:var(--bad);font-weight:700}.ctab .stt{color:var(--good);font-weight:700}
 /* readability */
+.star{color:#E0A100;font-size:1.25em;line-height:1;vertical-align:-1px;text-shadow:0 0 1px #8A5A00}.seg button .star{margin-left:2px}.starnote{font-size:15.5px;color:var(--ink)}
 .phnote{margin-top:16px;padding:12px 14px;border-radius:12px;background:#FAF1E4;font-size:15px;line-height:1.55}.phnote .phnh{font-weight:700;color:#7A3F12;margin-bottom:6px}.phnote p{margin:10px 0 0}.phnote p{display:grid;grid-template-columns:64px minmax(0,1fr);column-gap:10px;align-items:start}.phnote p>img{grid-row:1/span 4;width:64px;height:64px;object-fit:cover;border-radius:8px}.phnote p>*:not(img){grid-column:2}.phnote p>b{display:block}
 .seg button:disabled{opacity:.4;cursor:not-allowed;background:#F1E8DA}.hint{font-size:14.5px;color:var(--muted);margin:6px 0 0}.hint:empty{display:none}
 .app{position:relative}.ver{position:absolute;line-height:15px;top:calc(0px + env(safe-area-inset-top,0px));right:calc(12px + env(safe-area-inset-right,0px));font-size:11.5px;color:var(--muted);opacity:.8;pointer-events:none}
@@ -226,7 +227,7 @@ body{line-height:1.65}
 </head>
 <body>
 <div class="app">
-  <div class="ver" id="appVer">V.29 พ.ย.</div>
+  <div class="ver" id="appVer">V.29 พ.ย. 00:33</div>
   <div class="top">
     <div class="brand">แลปกริ๊ง · ปฏิบัติการชีววิทยาทั่วไป<small>LAB PRACTICAL SIMULATOR · 122-112</small></div>
     <div class="sp"></div>
@@ -240,7 +241,7 @@ body{line-height:1.65}
       <h2>ซ้อมสอบแบบสเตชัน</h2>
       <p class="lead">หนึ่งสเตชันมีภาพหนึ่งภาพกับคำถามหนึ่งข้อ หมดเวลาจะมีเสียงกริ๊งแล้วข้ามไปสเตชันถัดไปเอง ครบแล้วจึงดูเฉลย · ตาม มคอ.3 แลปกริ๊งสอบสัปดาห์ที่ 16 คิดเป็น 15% ของคะแนน</p>
 
-      <p class="hint">★ = ตัวเลือกที่แนะนำ ให้เหมือนสอบจริง</p>
+      <p class="hint starnote"><span class="star">★</span> = ตัวเลือกที่แนะนำ ให้เหมือนสอบจริง</p>
       <div class="grp"><h3>หัวข้อ (Topic)</h3><div class="tgrid" id="topicBox"></div></div>
       <div class="grp"><h3>ชนิดภาพ</h3><div class="seg" id="segPic"></div></div>
       <div class="grp"><h3>จำนวนสเตชัน</h3><div class="seg" id="segCount"></div></div>
@@ -1379,13 +1380,13 @@ function phNotes(keys){const ks=[...new Set(keys)].filter(k=>UNOTE[k]);if(!ks.le
 const $=id=>document.getElementById(id);
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const SIMT=["plant","animal","div","bio"];
-const DEF={topics:SIMT.slice(),count:0,sec:45,mode:"exam",write:false,snd:true,pic:"real"};
+const DEF={topics:SIMT.slice(),count:0,sec:30,mode:"exam",write:false,snd:true,pic:"real"};
 let cfg=Object.assign({},DEF,LS.get("lk-cfg",{}));
 cfg.topics=cfg.topics.filter(t=>SIMT.includes(t));if(!cfg.topics.length)cfg.topics=SIMT.slice();
 const shuffle=a=>{const b=a.slice();for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b};
 const strip=h=>h.replace(/<[^>]+>/g,"");
 
-function seg(el,items,key){el.innerHTML="";items.forEach(([v,l])=>{const b=document.createElement("button");b.type="button";b.textContent=l;b.setAttribute("aria-pressed",String(cfg[key]===v));b.onclick=()=>{cfg[key]=v;LS.set("lk-cfg",cfg);renderSetup()};el.appendChild(b)})}
+function seg(el,items,key){el.innerHTML="";items.forEach(([v,l])=>{const b=document.createElement("button");b.type="button";b.innerHTML=String(l).replace(" ★",' <span class="star" aria-label="แนะนำ">★</span>');b.setAttribute("aria-pressed",String(cfg[key]===v));b.onclick=()=>{cfg[key]=v;LS.set("lk-cfg",cfg);renderSetup()};el.appendChild(b)})}
 function picOK(s){return cfg.pic==="all"||(cfg.pic==="real"?!!s.real:!s.real)}
 function avail(){return ST.filter(s=>cfg.topics.includes(s.t)&&picOK(s))}
 function renderSetup(){
@@ -1393,7 +1394,7 @@ function renderSetup(){
  Object.entries(TOPICS).filter(([k])=>SIMT.includes(k)).forEach(([k,[en,th]])=>{const c=ST.filter(s=>s.t===k&&picOK(s)).length;const b=document.createElement("button");b.type="button";b.className="tbtn";b.setAttribute("aria-pressed",String(cfg.topics.includes(k)));b.innerHTML=`<b>${en}</b> <span>${th} · ${c}</span>`;b.onclick=()=>{cfg.topics=cfg.topics.includes(k)?cfg.topics.filter(x=>x!==k):cfg.topics.concat(k);LS.set("lk-cfg",cfg);renderSetup()};tb.appendChild(b)});
  seg($("segPic"),[["all","ทั้งหมด"],["real","ภาพจริงจากแลป ★"],["draw","ภาพวาด"]],"pic");
  seg($("segCount"),[[10,"10"],[20,"20"],[30,"30"],[0,"ทั้งหมด ★"]],"count");
- seg($("segSec"),[[30,"30"],[45,"45"],[60,"60"],[90,"90"]],"sec");
+ seg($("segSec"),[[30,"30 ★"],[45,"45"],[60,"60"],[90,"90"]],"sec");
  seg($("segMode"),[["exam","สอบจริง · จับเวลา ★"],["prac","ฝึกทีละข้อ · เฉลยทันที"]],"mode");
  seg($("segAns"),[[false,"เลือกตอบ"],[true,"เขียนตอบเอง"]],"write");
  seg($("segSnd"),[[true,"เปิด ★"],[false,"ปิด"]],"snd");
