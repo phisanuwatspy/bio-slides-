@@ -1,4 +1,4 @@
-/* Shared Exam kit for Slide 07–12 · one layout for every chapter
+/* Shared Exam kit for Slide 07–13 · one layout for every chapter · modes: real / prac / ring (กริ๊ง)
    XK.mount({host, id, title, bank:[{sec,q,o,a,e,s,t,fig,fixed}], accent, hide:[selectors]}) */
 (function(){
 "use strict";
@@ -21,6 +21,16 @@ const CSS=`
 .xk .xk-opts{display:grid;gap:12px}
 .xk .xk-o3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .xk .xk-o2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.xk .xk-rbar{height:5px;border-radius:3px;background:var(--bg2);overflow:hidden;flex-basis:100%;order:10}
+.xk.xk-ringmode .xk-pbar{display:none}
+.xk .xk-rbar i{display:block;height:100%;width:100%;background:var(--a);transform-origin:left center;transition:transform .25s linear,background .3s}
+.xk .xk-rbar i.xk-low{background:var(--ng)}
+.xk .xk-time.xk-rt{font-variant-numeric:tabular-nums;font-weight:700}
+.xk.xk-ringmode #xkNP,.xk.xk-ringmode #xkP,.xk.xk-ringmode #xkMapBtn{visibility:hidden}
+.xk.xk-ringmode .xk-pal,.xk.xk-ringmode .xk-scrim{display:none!important}
+.xk.xk-ringmode .xk-grid{grid-template-columns:minmax(0,1fr)!important}
+.xk.xk-flash #xkQ{animation:xkFlash .6s ease-out}
+@keyframes xkFlash{0%{box-shadow:0 0 0 0 var(--a3)}35%{box-shadow:0 0 0 10px var(--a3)}100%{box-shadow:0 0 0 0 transparent}}
 .xk .xk-pick{all:unset;box-sizing:border-box;cursor:pointer;background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:16px 20px;display:grid;gap:4px;align-content:start;transition:border-color .15s,background .15s,transform .12s,box-shadow .2s;min-height:84px}
 .xk .xk-pick:hover:not([aria-disabled="true"]){border-color:var(--a)}
 .xk .xk-pick:active:not([aria-disabled="true"]){transform:scale(.985)}
@@ -214,6 +224,11 @@ const SRC=q=>q.s?`<span class="xk-src">ที่มา: Slide ${esc(String(XK._c
 const same=(x,y)=>Array.isArray(x)&&Array.isArray(y)?x.length===y.length&&x.every(v=>y.includes(v)):x===y;
 function injectCSS(){if(document.getElementById("xk-css"))return;const s=document.createElement("style");s.id="xk-css";s.textContent=CSS;document.head.appendChild(s);}
 
+let AC=null;
+function audioOn(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();}catch(e){}}
+function bell(){try{audioOn();if(!AC)return;const t=AC.currentTime;
+  [0,.24].forEach(d=>[[1318,.55],[1976,.28],[2637,.16],[3951,.08]].forEach(([f,g])=>{const o=AC.createOscillator(),v=AC.createGain();o.type="sine";o.frequency.value=f;
+    v.gain.setValueAtTime(0,t+d);v.gain.linearRampToValueAtTime(g*.7,t+d+.006);v.gain.exponentialRampToValueAtTime(.0001,t+d+1.1);o.connect(v);v.connect(AC.destination);o.start(t+d);o.stop(t+d+1.2);}));}catch(e){}}
 function mount(opt){
   injectCSS();
   const host=typeof opt.host==="string"?document.querySelector(opt.host):opt.host;
@@ -222,9 +237,12 @@ function mount(opt){
   const root=document.createElement("div");root.className="xk";if(opt.accent)root.style.setProperty("--a",opt.accent);
   host.classList.add("xk-host");host.appendChild(root);
   new MutationObserver(()=>{if(root.parentNode!==host)host.appendChild(root);}).observe(host,{childList:true});
-  let E=null,tick=null,cfg=Object.assign({type:"mix",n:30,mode:"real"},st.get(K+"cfg",{}));
+  let E=null,tick=null,cfg=Object.assign({type:"mix",n:30,mode:"real",sec:45},st.get(K+"cfg",{}));if(![30,45,60].includes(cfg.sec))cfg.sec=45;
   const $=s=>root.querySelector(s),$$=s=>[...root.querySelectorAll(s)];
   const per=t=>t==="mix"||t==="rec"?60:90;
+  const MN={real:"สอบจริง",prac:"ฝึกทำ",ring:"กริ๊ง"};
+  const mlbl=(c,mins)=>c.mode==="real"?"สอบจริง · "+mins+" นาที":c.mode==="ring"?"กริ๊ง · ข้อละ "+(c.sec||45)+" วินาที":"ฝึกทำ · ไม่จับเวลา";
+  const secOf=()=>((E&&E.cfg&&E.cfg.sec)||45)*1000;
   const poolOf=t=>B.map((q,i)=>i).filter(i=>t==="mix"||tyOf(B[i])===t);
   const cnt=t=>B.filter(q=>tyOf(q)===t).length;
   const hidden=[];
@@ -247,7 +265,7 @@ function mount(opt){
 
   /* ---------------- setup ---------------- */
   function setup(){
-    lock(false);root.classList.add("xk-setup");root.classList.remove("xk-running");
+    lock(false);root.classList.add("xk-setup");root.classList.remove("xk-running","xk-ringmode");
     const hist=st.get(K+"hist",[]),best=hist.length?Math.max(...hist.map(h=>h.p)):null;
     const saved=st.get(K+"run",null),resumable=saved&&!saved.done&&(!saved.end||saved.end>Date.now());
     const pool=poolOf(cfg.type).length;
@@ -266,16 +284,20 @@ function mount(opt){
       ${[[15,"15 ข้อ","ราว "+Math.round(15*per(cfg.type)/60)+" นาที"],[30,"30 ข้อ","ราว "+Math.round(30*per(cfg.type)/60)+" นาที"],[0,"ชุดเต็ม",`${pool} ข้อ`]].map(([v,b,s])=>{const dis=v&&v>=pool;return `<button type="button" class="xk-pick" data-n="${v}" aria-pressed="${cfg.n===v}" ${dis?'aria-disabled="true"':""}><b>${b}</b><span>${dis?`มี ${pool} ข้อ`:s}</span></button>`;}).join("")}
     </div>
     <p class="xk-lab">โหมด</p>
-    <div class="xk-opts xk-o2" id="xkM">
+    <div class="xk-opts xk-o3" id="xkM">
       <button type="button" class="xk-pick" data-m="real" aria-pressed="${cfg.mode==="real"}"><b>สอบจริง</b><span>จับเวลา · เฉลยหลังส่ง</span></button>
       <button type="button" class="xk-pick" data-m="prac" aria-pressed="${cfg.mode==="prac"}"><b>ฝึกทำ</b><span>เฉลยทันที</span></button>
+      <button type="button" class="xk-pick" data-m="ring" aria-pressed="${cfg.mode==="ring"}"><span class="xk-ic">🔔</span><b>กริ๊ง</b><span>ทีละข้อ หมดเวลาข้ามเอง ย้อนไม่ได้</span></button>
     </div>
-    <div class="xk-card xk-sum"><div><b>${n} ข้อ · ${TY[cfg.type]==="ผสม"?"ผสมทุกแบบ":TY[cfg.type]} · ${cfg.mode==="real"?"สอบจริง · "+mins+" นาที":"ฝึกทำ · ไม่จับเวลา"}</b></div><button type="button" class="xk-btn xk-pri xk-lg" id="xkGo">เริ่มสอบ →</button></div>
-    <div class="xk-gostick"><div>${n} ข้อ · ${TY[cfg.type]==="ผสม"?"ผสมทุกแบบ":TY[cfg.type]}<span>${cfg.mode==="real"?"สอบจริง · "+mins+" นาที":"ฝึกทำ · ไม่จับเวลา"}</span></div><button type="button" class="xk-btn xk-pri" id="xkGo2">เริ่มสอบ →</button></div>
-    ${hist.length?`<div class="xk-card xk-hist" style="display:grid;gap:8px"><b>ประวัติการสอบ</b>${hist.slice(0,5).map(h=>`<div class="xk-chrow"><span>${esc(h.d)} · ${esc(h.ty)}${h.m==="prac"?" · ฝึก":""}</span><span class="xk-bar2"><i style="width:${h.p}%"></i></span><span>${h.s}/${h.n}</span></div>`).join("")}</div>`:""}`;
+    ${cfg.mode==="ring"?`<p class="xk-lab">เวลาต่อข้อ</p>
+    <div class="xk-opts xk-o3" id="xkS">${[[30,"ฝึกความเร็ว"],[45,"แนะนำ"],[60,"ข้อยาว · คำนวณ"]].map(([v,t])=>`<button type="button" class="xk-pick" data-s="${v}" aria-pressed="${cfg.sec===v}"><b>${v} วินาที</b><span>${t}</span></button>`).join("")}</div>
+    <div class="xk-row"><button type="button" class="xk-btn" id="xkBellT">🔔 ทดลองเสียงกริ๊ง</button><span style="font-size:12.5px;color:var(--mut)">iPhone ต้องปิดโหมดเงียบจึงจะได้ยิน</span></div>`:""}
+    <div class="xk-card xk-sum"><div><b>${n} ข้อ · ${TY[cfg.type]==="ผสม"?"ผสมทุกแบบ":TY[cfg.type]} · ${mlbl(cfg,mins)}</b></div><button type="button" class="xk-btn xk-pri xk-lg" id="xkGo">เริ่มสอบ →</button></div>
+    <div class="xk-gostick"><div>${n} ข้อ · ${TY[cfg.type]==="ผสม"?"ผสมทุกแบบ":TY[cfg.type]}<span>${mlbl(cfg,mins)}</span></div><button type="button" class="xk-btn xk-pri" id="xkGo2">เริ่มสอบ →</button></div>
+    ${hist.length?`<div class="xk-card xk-hist" style="display:grid;gap:8px"><b>ประวัติการสอบ</b>${hist.slice(0,5).map(h=>`<div class="xk-chrow"><span>${esc(h.d)} · ${esc(h.ty)}${h.m==="prac"?" · ฝึก":h.m==="ring"?" · กริ๊ง":""}</span><span class="xk-bar2"><i style="width:${h.p}%"></i></span><span>${h.s}/${h.n}</span></div>`).join("")}</div>`:""}`;
     const pick=(id,key,attr,num)=>$(id).addEventListener("click",e=>{const b=e.target.closest(`[data-${attr}]`);if(!b||b.getAttribute("aria-disabled")==="true")return;cfg[key]=num?+b.dataset[attr]:b.dataset[attr];if(key==="type"){const p=poolOf(cfg.type).length;if(cfg.n&&cfg.n>=p)cfg.n=0;}st.set(K+"cfg",cfg);const sc=scEl(),y=sc.scrollTop;setup();sc.scrollTop=y;});
-    pick("#xkT","type","t",false);pick("#xkN","n","n",true);pick("#xkM","mode","m",false);
-    $("#xkGo").onclick=$("#xkGo2").onclick=()=>start(Object.assign({},cfg));
+    pick("#xkT","type","t",false);pick("#xkN","n","n",true);pick("#xkM","mode","m",false);if($("#xkS"))pick("#xkS","sec","s",true);if($("#xkBellT"))$("#xkBellT").onclick=bell;
+    $("#xkGo").onclick=$("#xkGo2").onclick=()=>{if(cfg.mode==="ring")audioOn();start(Object.assign({},cfg));};
     if(resumable){$("#xkResume").onclick=()=>{E=saved;run();};$("#xkDrop").onclick=()=>{if(saved.seenBefore)st.set(K+"seen",saved.seenBefore);st.set(K+"run",null);setup();};}
   }
 
@@ -289,18 +311,18 @@ function mount(opt){
     const pick=shuffle(unseen.concat(old).slice(0,n));
     st.set(K+"seen",pick.concat(seen.filter(i=>!pick.includes(i))).slice(0,B.length));
     E={qs:pick.map(i=>{const q=B[i],k=q.o.map((_,j)=>j);return {i,ord:q.fixed?k:shuffle(k)};}),ans:{},chk:{},flag:{},cur:0,
-       end:c.mode==="real"?Date.now()+pick.length*per(c.type)*1000:0,done:false,cfg:c,seenBefore:seen};
+       end:c.mode==="real"?Date.now()+pick.length*per(c.type)*1000:0,ring:c.mode==="ring",qEnd:c.mode==="ring"?Date.now()+(c.sec||45)*1000:0,done:false,cfg:c,seenBefore:seen};
     save();run();
   }
   function save(){st.set(K+"run",E);}
   function run(){
     lock(true);
     const c=E.cfg;
-    root.innerHTML=`<div class="xk-bar"><div class="xk-row"><b>Exam · ${esc(opt.title)}</b><span class="xk-ty ty-${c.type}">${TY[c.type]==="ผสม"?"ผสมทุกแบบ":TY[c.type]}</span><span class="xk-ty ty-rec">${c.mode==="real"?"สอบจริง":"ฝึกทำ"}</span><span class="xk-prog" id="xkProg"></span></div>
-      <div class="xk-row">${E.end?`<span class="xk-time" id="xkTime">⏱ ${fmt((E.end-Date.now())/1000)}</span>`:""}<span class="xk-mprog" id="xkMProg"></span><button type="button" class="xk-btn xk-dan" id="xkCancel" aria-label="ยกเลิกสอบ"><span class="xk-tx-l">ยกเลิกสอบ</span><span class="xk-tx-s">✕ ยกเลิก</span></button><button type="button" class="xk-btn" id="xkFlag"></button><button type="button" class="xk-btn xk-pri" id="xkSend"><span class="xk-tx-l">${c.mode==="real"?"ส่งคำตอบ":"จบการฝึก"}</span><span class="xk-tx-s">${c.mode==="real"?"ส่ง":"จบ"}</span></button></div><div class="xk-pbar"><i id="xkPB"></i></div></div>
+    root.innerHTML=`<div class="xk-bar"><div class="xk-row"><b>Exam · ${esc(opt.title)}</b><span class="xk-ty ty-${c.type}">${TY[c.type]==="ผสม"?"ผสมทุกแบบ":TY[c.type]}</span><span class="xk-ty ty-rec">${MN[c.mode]||"สอบจริง"}</span><span class="xk-prog" id="xkProg"></span></div>
+      <div class="xk-row">${E.end?`<span class="xk-time" id="xkTime">⏱ ${fmt((E.end-Date.now())/1000)}</span>`:""}${E.ring?`<span class="xk-time xk-rt" id="xkRT">🔔 ${fmt(Math.max(0,(E.qEnd-Date.now())/1000))}</span>`:""}<span class="xk-mprog" id="xkMProg"></span><button type="button" class="xk-btn xk-dan" id="xkCancel" aria-label="ยกเลิกสอบ"><span class="xk-tx-l">ยกเลิกสอบ</span><span class="xk-tx-s">✕ ยกเลิก</span></button><button type="button" class="xk-btn" id="xkFlag"></button><button type="button" class="xk-btn xk-pri" id="xkSend"><span class="xk-tx-l">${c.mode!=="prac"?"ส่งคำตอบ":"จบการฝึก"}</span><span class="xk-tx-s">${c.mode!=="prac"?"ส่ง":"จบ"}</span></button></div><div class="xk-pbar"><i id="xkPB"></i></div>${E.ring?'<div class="xk-rbar"><i id="xkRB"></i></div>':""}</div>
       <div class="xk-grid"><div class="xk-card" id="xkQ"></div><div class="xk-scrim" id="xkScrim"></div><div class="xk-pal" id="xkPal"><div class="xk-card"><button type="button" class="xk-btn xk-palx" id="xkPalX">ปิด</button><b style="font-size:14px">แผนที่ข้อสอบ</b><div class="xk-map" id="xkMap"></div><p style="font-size:12.5px;color:var(--mut);margin-top:8px;line-height:1.5">สีเข้ม = ตอบแล้ว · จุดส้ม = ธง</p></div></div></div>
       <div class="xk-nav"><button type="button" class="xk-btn" id="xkNP">← ก่อน</button><button type="button" class="xk-btn" id="xkMapBtn" aria-label="เปิดแผนที่ข้อสอบ"></button><button type="button" class="xk-btn" id="xkNX">ถัดไป →</button></div>`;
-    root.classList.add("xk-running");root.classList.remove("xk-setup");
+    root.classList.add("xk-running");root.classList.remove("xk-setup");root.classList.toggle("xk-ringmode",!!E.ring);
     const pal=$("#xkPal"),scrim=$("#xkScrim"),sheet=on=>{pal.classList.toggle("xk-open",on);scrim.classList.toggle("xk-open",on);};
     $("#xkMapBtn").onclick=()=>sheet(!pal.classList.contains("xk-open"));scrim.onclick=$("#xkPalX").onclick=()=>sheet(false);
     $("#xkNP").onclick=()=>go(-1);$("#xkNX").onclick=()=>go(1);
@@ -309,15 +331,29 @@ function mount(opt){
     $("#xkQ").addEventListener("touchend",e=>{const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;if(Date.now()-st0<700&&Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.8){if(e.target.closest(".xk-fig"))return;go(dx<0?1:-1);}},{passive:true});
     $("#xkFlag").onclick=()=>{E.flag[E.cur]=!E.flag[E.cur];save();paint();};
     $("#xkSend").onclick=confirmSend;$("#xkCancel").onclick=confirmCancel;
-    $("#xkMap").onclick=e=>{const b=e.target.closest("[data-q]");if(b){E.cur=+b.dataset.q;save();paint();$("#xkPal").classList.remove("xk-open");$("#xkScrim").classList.remove("xk-open");toQ();}};
+    $("#xkMap").onclick=e=>{const b=e.target.closest("[data-q]");if(b&&!E.ring){E.cur=+b.dataset.q;save();paint();$("#xkPal").classList.remove("xk-open");$("#xkScrim").classList.remove("xk-open");toQ();}};
     clearInterval(tick);
-    if(E.end)tick=setInterval(()=>{const t=$("#xkTime");if(!t){clearInterval(tick);return;}const left=(E.end-Date.now())/1000;t.textContent="⏱ "+fmt(left);t.classList.toggle("xk-low",left<60);if(left<=0){clearInterval(tick);finish(true);}},500);
+    if(E.ring)tick=setInterval(ringTick,250);
+    else if(E.end)tick=setInterval(()=>{const t=$("#xkTime");if(!t){clearInterval(tick);return;}const left=(E.end-Date.now())/1000;t.textContent="⏱ "+fmt(left);t.classList.toggle("xk-low",left<60);if(left<=0){clearInterval(tick);finish(true);}},500);
     paint();{const r=root.getBoundingClientRect(),sc=scEl();sc.scrollBy({top:r.top-8});}
   }
   function scEl(){let e=root.parentElement;while(e&&e!==document.body&&e!==document.documentElement){const o=getComputedStyle(e).overflowY;if((o==="auto"||o==="scroll"||o==="overlay")&&e.scrollHeight>e.clientHeight+2)return e;e=e.parentElement;}return document.scrollingElement||document.documentElement;}
   function scBy(dy){if(Math.abs(dy)<2)return;scEl().scrollBy({top:dy,behavior:document.documentElement.classList.contains("calm")?"auto":"smooth"});}
   function toQ(){const q=$("#xkQ"),bar=$(".xk-bar");if(!q)return;const off=(bar?bar.getBoundingClientRect().height:0)+22,r=q.getBoundingClientRect();if(r.top<off||r.top>innerHeight*.5)scBy(r.top-off);}
-  function go(d){const k=E.cur+d;if(k<0||k>=E.qs.length)return;E.cur=k;save();paint();toQ();}
+  function go(d){if(E.ring&&d<0)return;const k=E.cur+d;if(k<0||k>=E.qs.length)return;E.cur=k;if(E.ring)E.qEnd=Date.now()+secOf();save();paint();toQ();if(E.ring)ringTick();}
+  function ringTick(){
+    if(!E||E.done||!E.ring)return;
+    const left=(E.qEnd-Date.now())/1000,t=$("#xkRT"),b=$("#xkRB");
+    if(!t){clearInterval(tick);return;}
+    t.textContent="🔔 "+fmt(Math.max(0,left));t.classList.toggle("xk-low",left<10);
+    if(b){b.style.transform="scaleX("+Math.max(0,Math.min(1,left*1000/secOf()))+")";b.classList.toggle("xk-low",left<10);}
+    if(left<=0){
+      bell();root.classList.remove("xk-flash");void root.offsetWidth;root.classList.add("xk-flash");
+      const d=document.querySelector(".xk-dlg");if(d)d.remove();
+      if(E.cur>=E.qs.length-1){clearInterval(tick);finish(true);return;}
+      E.cur++;E.qEnd=Date.now()+secOf();save();paint();toQ();
+    }
+  }
   function answered(k){const a=E.ans[k];return a!=null&&(!Array.isArray(a)||a.length>0);}
   function paint(){
     const it=E.qs[E.cur],q=B[it.i],n=E.qs.length,prac=E.cfg.mode==="prac",multi=isMulti(q);
@@ -357,11 +393,11 @@ function mount(opt){
     const n=E.qs.length,c=E.cfg;let s=0;const bySec={},byTy={};
     E.qs.forEach((it,k)=>{const q=B[it.i],ok=same(E.ans[k],q.a);if(ok)s++;
       (bySec[q.sec]=bySec[q.sec]||[0,0])[1]++;if(ok)bySec[q.sec][0]++;const t=tyOf(q);(byTy[t]=byTy[t]||[0,0])[1]++;if(ok)byTy[t][0]++;});
-    const p=Math.round(s/n*100),d=new Date();
+    const p=Math.round(s/n*100),d=new Date(),R0=E;
     const hist=st.get(K+"hist",[]);hist.unshift({d:`${d.getDate()}/${d.getMonth()+1} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`,s,n,p,ty:TY[c.type],m:c.mode});st.set(K+"hist",hist.slice(0,30));
-    st.set(K+"run",null);lock(false);root.classList.remove("xk-running","xk-setup");
+    st.set(K+"run",null);lock(false);root.classList.remove("xk-running","xk-setup","xk-ringmode","xk-flash");
     const R=E;let filt="all";
-    root.innerHTML=`<div class="xk-in"><p class="xk-eb">ผลสอบ · ${esc(opt.title)}</p><h2 class="xk-h">${timeout?"หมดเวลา ระบบส่งคำตอบให้แล้ว":"ส่งคำตอบเรียบร้อย"}</h2></div>
+    root.innerHTML=`<div class="xk-in"><p class="xk-eb">ผลสอบ · ${esc(opt.title)}</p><h2 class="xk-h">${R0.ring?(timeout?"กริ๊ง! ครบทุกข้อแล้ว":"ส่งคำตอบเรียบร้อย"):timeout?"หมดเวลา ระบบส่งคำตอบให้แล้ว":"ส่งคำตอบเรียบร้อย"}</h2></div>
     <div class="xk-opts xk-o2"><div class="xk-card" style="display:grid;gap:6px"><span class="xk-big">${s}<span style="font-size:.45em;color:var(--mut)"> / ${n}</span></span><b style="font-size:18px">${p}% ${p>=60?"· ผ่านเกณฑ์ 60%":"· ยังไม่ถึงเกณฑ์ 60%"}</b><p style="color:var(--mut)">${p>=80?"ยอดเยี่ยม พร้อมสอบจริงแล้ว":p>=60?"ดี ทบทวนข้อที่ผิดอีกนิด":"ลองกลับไปเรียนหัวข้อที่คะแนนน้อยใน Tutor แล้วสอบใหม่"}</p></div>
     <div class="xk-card" style="display:grid;gap:8px"><b>คะแนนรายหัวข้อ</b>${Object.entries(bySec).map(([k,v])=>`<div class="xk-chrow"><span>${esc(k)}</span><span class="xk-bar2"><i style="width:${v[0]/v[1]*100}%"></i></span><span>${v[0]}/${v[1]}</span></div>`).join("")}
       ${Object.keys(byTy).length>1?`<b style="margin-top:6px">คะแนนตามประเภท</b>${Object.entries(byTy).map(([k,v])=>`<div class="xk-chrow"><span>${TY[k]}</span><span class="xk-bar2"><i style="width:${v[0]/v[1]*100}%"></i></span><span>${v[0]}/${v[1]}</span></div>`).join("")}`:""}</div></div>
@@ -384,7 +420,7 @@ function mount(opt){
     $("#xkSetup").onclick=()=>{E=null;answered=k=>{const a=E.ans[k];return a!=null&&(!Array.isArray(a)||a.length>0);};setup();top();};
     $("#xkNext").onclick=e=>{const b=e.target.closest("[data-next]");if(!b||b.getAttribute("aria-disabled")==="true")return;const nx=b.dataset.next;
       const c2=nx==="again"?Object.assign({},c):Object.assign({},c,{type:nx,n:poolOf(nx).length<=30?0:30});
-      E=null;answered=k=>{const a=E.ans[k];return a!=null&&(!Array.isArray(a)||a.length>0);};cfg=Object.assign(cfg,{type:c2.type,n:c2.n,mode:c2.mode});st.set(K+"cfg",cfg);start(c2);};
+      E=null;answered=k=>{const a=E.ans[k];return a!=null&&(!Array.isArray(a)||a.length>0);};cfg=Object.assign(cfg,{type:c2.type,n:c2.n,mode:c2.mode,sec:c2.sec||cfg.sec});st.set(K+"cfg",cfg);if(c2.mode==="ring")audioOn();start(c2);};
     top();
   }
   document.addEventListener("keydown",e=>{
