@@ -139,7 +139,7 @@ main iframe[hidden]{display:none}
 <body>
 <section id="home" hidden>
   <div class="hin">
-    <div class="hd"><span class="ver">V.7 ธ.ค. 23:24</span><h1>ชีววิทยา Slide 07–13</h1><p>เลือกบทครั้งเดียว แล้วสลับ ดู · Explore · Tutor · แผนที่ · สอบ ได้ทันที</p></div>
+    <div class="hd"><span class="ver">V.8 ธ.ค.</span><h1>ชีววิทยา Slide 07–13</h1><p>เลือกบทครั้งเดียว แล้วสลับ ดู · Explore · Tutor · แผนที่ · สอบ ได้ทันที</p></div>
     <button type="button" class="resume" id="resume" hidden></button>
     <div class="grid" id="grid"></div>
   </div>
@@ -152,7 +152,7 @@ main iframe[hidden]{display:none}
     <span class="ovt" id="ovt" hidden>แผนที่รวม 7 บท</span>
     <span class="sp"></span>
     <nav class="tabs" id="tabs" role="tablist" aria-label="โหมด"><span class="ind" id="ind"></span></nav>
-    <span class="ver">V.7 ธ.ค. 23:24</span>
+    <span class="ver">V.8 ธ.ค.</span>
     <div class="menu" id="menu" role="menu" hidden></div>
   </header>
   <div class="scrim" id="scrim" hidden></div>
@@ -259,7 +259,7 @@ const MODE={
   s13:{sel:".modebar button[data-mode-go]",m:e=>e.dataset.modeGo}
 };
 const kind=k=>LEARN[k]?"learn":k;
-function srcFor(k,t){return k==="learn"?"learn/"+t.id+".html":k==="watch"?"watch.html?lec="+t.lec:"map/p"+t.lec+".html";}
+function srcFor(k,t){return k==="learn"?"learn/"+t.id+".html":k==="watch"?"watch.html?lec="+t.lec:"maptab.html?v=1&c="+t.id+"&lec="+t.lec;}
 function frame(k){
   if(frames[k])return frames[k];
   const t=byId(cur),f=document.createElement("iframe");
@@ -336,6 +336,8 @@ function showOverview(){
 function showHome(){dropFrames();cur=null;tab=null;study.hidden=true;home.hidden=false;renderHome();document.title="Bio 07–13 · เรียนครบในที่เดียว";}
 // map pages call parent.__show(i): i = chapter index → open its map, null → overview list
 window.__show=i=>{if(i==null)location.hash="home";else if(T[i])go(T[i].id,"map");};
+// mind.html "รวม 7 บท" → open chapter i in the map tab with Mind map selected
+window.__mind=i=>{if(!T[i])return;ls.set("bio-map-sub","mind");if(cur===T[i].id&&frames.map){try{frames.map.contentWindow.__setSub("mind")}catch(e){}if(tab!=="map")setTab("map");}else go(T[i].id,"map");};
 
 /* ---------- routing: #home · #overview · #s09-exam ---------- */
 let booted=false;
