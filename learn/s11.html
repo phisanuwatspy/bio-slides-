@@ -1,4 +1,4 @@
-<!doctype html><html><head><script>try{if(window.parent!==window){document.documentElement.classList.add("embedded");if(!window.claude&&window.parent.claude)window.claude=window.parent.claude;}}catch(e){}</script><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html><head><script>try{if(window.parent!==window){document.documentElement.classList.add("embedded");if(!window.claude&&window.parent.claude)window.claude=window.parent.claude;}}catch(e){}</script><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><script src="connect-data-1.js"></script><script src="connect-1.js"></script></head><body>
 <title>Mitosis &amp; Cell Aging</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -267,7 +267,7 @@ body.examlock .modebar,body.examlock .subnav:not(.exbar),body.examlock .hero,bod
         <button class="tab" role="tab" data-go="cancer"><b>5</b>Cancer</button>
         <button class="tab" role="tab" data-go="therapy"><b>6</b>การรักษามะเร็ง</button>
         <button class="tab" role="tab" data-go="aging"><b>7</b>Aging</button>
-        <button class="tab" role="tab" data-go="quiz"><b>Q</b>Quiz</button>
+        <button class="tab" role="tab" data-go="conn"><b>∞</b>It all connected</button> <button class="tab" role="tab" data-go="quiz"><b>Q</b>Quiz</button>
       </div>
     </div>
     <div class="subnav" data-for="tutor">
@@ -506,10 +506,10 @@ body.examlock .modebar,body.examlock .subnav:not(.exbar),body.examlock .hero,bod
       <p class="src"><span>ที่มา: <b>สไลด์ 33–35</b></span></p>
     </div>
     <p class="src"><span>ภาพจำลอง: จำนวนครั้งที่แบ่งได้ (6 ครั้ง) ตั้งขึ้นเพื่อให้เห็นภาพเท่านั้น</span></p>
-    <button class="btn next" data-go="quiz" type="button">ถัดไป: Quiz →</button>
+    <button class="btn next" data-go="conn" type="button">ถัดไป: It all connected →</button>
   </section>
 
-  <!-- QUIZ -->
+  <!-- CONNECTED --> <section class="view" data-view="conn" hidden> <div data-cxs="s11" data-cx-accent="#7A3FA0"></div> <button class="btn next" data-go="quiz" type="button">ถัดไป: Quiz →</button> </section> <!-- QUIZ -->
   <section class="view" data-view="quiz" hidden>
     <div class="vh"><p class="eyebrow">ทบทวน · 10 ข้อ</p><h2>Quiz</h2><p class="lede">เลือกคำตอบ แล้วอ่านคำอธิบายใต้ข้อ</p></div>
     <div class="card" style="grid-template-columns:auto 1fr;align-items:center;gap:14px"><span class="score" id="qzScore">0/10</span><div style="display:grid;gap:8px;justify-items:start"><span class="kv" id="qzDone">ตอบแล้ว 0 ข้อ</span><button class="btn" id="qzReset" type="button">เริ่มทำใหม่</button></div></div>
@@ -1407,7 +1407,7 @@ document.addEventListener('click',e=>{
   else if(a==='restart'){TS.si=0;TS.phase='step';renderLesson();applyStep();panelTop();}
 });
 /* ============ routing + loop ============ */
-const LABV=['dna','cycle','mitosis','death','cancer','therapy','aging','quiz'];
+const LABV=['dna','cycle','mitosis','death','cancer','therapy','aging','conn','quiz'];
 let cur='dna',lastLab='dna';
 try{const l=localStorage.getItem('mcl-lab');if(LABV.indexOf(l)>=0)lastLab=l;}catch(e){}
 function show(name,scroll){cur=name;

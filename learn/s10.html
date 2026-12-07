@@ -1,4 +1,4 @@
-<!doctype html><html><head><script>try{if(window.parent!==window){document.documentElement.classList.add("embedded");if(!window.claude&&window.parent.claude)window.claude=window.parent.claude;}}catch(e){}</script><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html><head><script>try{if(window.parent!==window){document.documentElement.classList.add("embedded");if(!window.claude&&window.parent.claude)window.claude=window.parent.claude;}}catch(e){}</script><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><script src="connect-data-1.js"></script><script src="connect-1.js"></script></head><body>
 <title>Gene Disorder Studio</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -838,6 +838,7 @@ html.calm #m-exam .gd-step,html.calm #m-exam .exbar2 i,html.calm #m-exam .extime
 <main><div class="wrap">
 
 <!-- ================= HOME ================= -->
+<section class="view" id="v-conn" hidden><div data-cxs="s10" data-cx-accent="#2B5BD7" data-cx-pre="lab-"></div></section>
 <section class="view" id="v-home" hidden>
   <div class="head">
     <div class="kicker">เริ่มที่นี่</div>
@@ -1574,12 +1575,13 @@ const CH=[
   {l:"1 · Mendel",v:["law1","law2","abo"]},
   {l:"2 · Autosome",v:["auto","rh","sex"]},
   {l:"3 · X และ Y",v:["xlink","g6pd","ylink"]},
-  {l:"4 · Mitochondria",v:["mito"]}
+  {l:"4 · Mitochondria",v:["mito"]},
+{l:"∞ It all connected",v:["conn"]}
 ];
-const TITLE={home:"ภาพรวม",law1:"Law 1 · Segregation",law2:"Law 2 · Independent assortment",abo:"Multiple alleles",auto:"Autosomal recessive",rh:"Rh incompatibility",sex:"Sex-influenced",xlink:"X-linked recessive",g6pd:"G6PD deficiency",ylink:"Y-linked",mito:"Mitochondrial"};
+const TITLE={home:"ภาพรวม",law1:"Law 1 · Segregation",law2:"Law 2 · Independent assortment",abo:"Multiple alleles",auto:"Autosomal recessive",rh:"Rh incompatibility",sex:"Sex-influenced",xlink:"X-linked recessive",g6pd:"G6PD deficiency",ylink:"Y-linked",mito:"Mitochondrial",conn:"∞ It all connected"};
 const VIEWS=CH.flatMap(c=>c.v);
 const chOf=v=>CH.findIndex(c=>c.v.includes(v));
-const num=v=>{const ci=chOf(v);if(ci<1)return"";return CH[ci].v.length>1?`${ci}.${CH[ci].v.indexOf(v)+1}`:`${ci}`;};
+const num=v=>{const ci=chOf(v);if(ci<1||v==="conn")return"";return CH[ci].v.length>1?`${ci}.${CH[ci].v.indexOf(v)+1}`:`${ci}`;};
 const onShow={},onHide={};
 let cur=null;
 const rail=$("#rail"),sub=$("#subrail");
@@ -1592,7 +1594,7 @@ VIEWS.forEach((v,i)=>{
   const prev=VIEWS[i-1],next=VIEWS[i+1];
   const pg=document.createElement("nav");pg.className="pager";pg.setAttribute("aria-label","เปลี่ยนหัวข้อ");
   pg.innerHTML=(prev?`<a href="#lab-${prev}" class="pv"><small>← ก่อนหน้า</small><span>${num(prev)?num(prev)+" ":""}${TITLE[prev]}</span></a>`:"")+(next?`<a href="#lab-${next}" class="nx"><small>ถัดไป →</small><span>${num(next)} ${TITLE[next]}</span></a>`:"");
-  if(v!=="home"){const tl=document.createElement("a");tl.className="tlink";tl.href="#tutor-"+v;tl.innerHTML="ฝึกหัวข้อนี้ทีละขั้นใน <b>Tutor mode</b> →";s.appendChild(tl);}
+  if(v!=="home"&&v!=="conn"){const tl=document.createElement("a");tl.className="tlink";tl.href="#tutor-"+v;tl.innerHTML="ฝึกหัวข้อนี้ทีละขั้นใน <b>Tutor mode</b> →";s.appendChild(tl);}
   s.appendChild(pg);
 });
 function moveInd(){const a=rail.querySelector('a[aria-current="page"]');if(!a)return;
