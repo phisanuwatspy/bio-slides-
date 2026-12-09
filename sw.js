@@ -1,5 +1,5 @@
 // Offline cache for Bio 07–13 (combined app). Bump VERSION whenever any file changes.
-const VERSION = "bioslide-v17";
+const VERSION = "bioslide-v18";
 const FILES = [
    "./",
    "index.html",
@@ -15,6 +15,8 @@ const FILES = [
    "cog.html",
    "mm-data-bio-4.js",
    "cog-data-bio-1.js",
+   "learn/intro-1.js",
+   "learn/intro-data-1.js",
    "learn/cram-1.js",
    "learn/cram-data-1.js",
    "learn/connect-1.js",
