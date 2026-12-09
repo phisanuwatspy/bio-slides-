@@ -36,12 +36,12 @@
   var ls={get:function(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set:function(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
   function addCss(){if(document.getElementById('cr-css'))return;var s=document.createElement('style');s.id='cr-css';s.textContent=CSS;document.head.appendChild(s)}
   function render(el,D,o){
-    o=o||{};addCss();var key='bio-cram-'+(o.key||'x'),ok=ls.get(key)||{},hide=!!ls.get(key+'-hide'),n=0;
+    o=o||{};addCss();var key='bio-cram2-'+(o.key||'x'),ok=ls.get(key)||{},hide=!!ls.get(key+'-hide'),n=0;
     var h='<div class="cr'+(hide?' hide':'')+'"'+(o.accent?' style="--cr:'+o.accent+'"':'')+'>'+
-      '<header class="cr-h"><span class="cr-n" aria-hidden="true">★</span><div><span class="cr-e">ก่อนสอบ · อ่าน 10 นาที</span><h2>สรุปกันตาย</h2></div></header>'+
+      '<header class="cr-h"><span class="cr-n" aria-hidden="true">★</span><div><span class="cr-e">ก่อนสอบ · อ่าน 15 นาที</span><h2>สรุปกันตาย</h2></div></header>'+
       '<p class="cr-sub">จุดที่ชีทเน้นและเป็นแกนของบท แตะ ✓ ข้อที่จำได้ · กด "ปิดคำตอบ" เพื่อทดสอบตัวเอง</p>'+
       '<div class="cr-bar"><button type="button" class="cr-btn" data-cr="hide" aria-pressed="'+hide+'">ปิดคำตอบ</button><button type="button" class="cr-btn" data-cr="todo" aria-pressed="false">เฉพาะที่ยังไม่ได้</button><button type="button" class="cr-btn" data-cr="reset">ล้าง ✓</button><span class="cr-sc" aria-live="polite"></span></div>'+
-      D.g.map(function(g){return '<div class="cr-g'+(g[2]?' warn':'')+'" role="group"><div class="cr-gt" role="heading" aria-level="3">'+esc(g[0])+'</div>'+g[1].map(function(r){var id='i'+(n++);
+      D.g.map(function(g){return '<div class="cr-g'+(g[2]?' warn':'')+'" role="group"><div class="cr-gt" role="heading" aria-level="3">'+esc(g[0])+'</div>'+g[1].map(function(r){n++;var id=esc(g[0]+'|'+r[0]);
         return '<div class="cr-r'+(ok[id]?' ok':'')+'" data-id="'+id+'"><div class="cr-t" tabindex="0"><span class="cr-k">'+esc(r[0])+'</span><span class="cr-a">'+esc(r[1])+'</span></div><button type="button" class="cr-ck" aria-label="จำได้" aria-pressed="'+!!ok[id]+'">✓</button></div>'}).join('')+'</div>'}).join('')+
       '<p class="cr-foot">คัดจากเนื้อหาในชีทของบทนี้ เป็นจุดที่ออกบ่อย ไม่ใช่ข้อสอบจริง</p></div>';
     el.innerHTML=h;
