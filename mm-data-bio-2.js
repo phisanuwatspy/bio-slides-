@@ -46,7 +46,7 @@ MM.s11={root:"Mitosis & Cell Aging",b:[
 ["Mitosis","สไลด์ 13–21",[["Prophase · prometaphase","chromatin ขด · nuclear envelope แตก"],["Metaphase","เรียงบน metaphase plate"],["Anaphase","cohesin ถูกตัด · chromatid แยก"],["Telophase · cytokinesis","ได้ 2 เซลล์เหมือนเดิม"],["Kinetochore","จุดที่ spindle จับ"]]],
 ["Cell death","สไลด์ 24–25",[["Apoptosis","หดตัว · apoptotic bodies · ไม่อักเสบ"],["Necrosis","บวม · แตก · อักเสบ"],["Phagocyte","กลืน apoptotic bodies"]]],
 ["Cancer","สไลด์ 26–29",[["p53","หยุด cell cycle · ซ่อม DNA หรือ apoptosis"],["Oncogene","c-myc · bcl-2 = คันเร่งค้าง"],["Anti-oncogene","TP53 · BRCA2 = เบรก"],["bcl-2 สูง","ดื้อเคมีบำบัด"]]],
-["การรักษามะเร็ง","สไลด์ 30–32",[["Chemotherapy","ทำลายเซลล์ที่แบ่งตัว"],["ผลข้างเคียง","รากผม · เยื่อบุทางเดินอาหาร · ไขกระดูก"],["Targeted therapy","ออกฤทธิ์เฉพาะเป้าหมาย"],["Palbociclib","ยับยั้ง CDK4/6 → หยุดที่ G1"]]],
+["การรักษามะเร็ง","สไลด์ 30–32",[["Chemotherapy","ทำลายเซลล์ที่แบ่งตัว"],["ผลข้างเคียง","รากผม · เยื่อบุทางเดินอาหาร · เซลล์ต้นกำเนิดเม็ดเลือด"],["Targeted therapy","ออกฤทธิ์เฉพาะเป้าหมาย"],["Palbociclib","ยับยั้ง CDK4/6 → หยุดที่ G1"]]],
 ["Aging","สไลด์ 23, 33–35",[["Telomere","TTAGGG · สั้นลงทุกครั้งที่แบ่ง"],["Senescent cell","เซลล์ชรา"],["Senolytics","quercetin · fisetin"],["Stem cell · exosome","ฟื้นฟูเนื้อเยื่อ"]]]]};
 MM.s12={root:"Meiosis & Reproduction",b:[
 ["การสืบพันธุ์","สไลด์ 3–9",[["Asexual","ลูกเหมือนพ่อแม่ทุกประการ"],["Budding · binary fission","fragmentation · sporulation ก็เป็น asexual"],["Sexual","meiosis + fertilization"],["ลูกผันแปรจากพ่อแม่","ผลของการสืบพันธุ์แบบอาศัยเพศ"]]],

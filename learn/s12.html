@@ -387,7 +387,7 @@ body.examlock .tabs{display:none}
   .card{padding:15px}
 }
 </style>
-<script src="connect-data-2.js"></script><script src="connect-1.js"></script></head>
+<script src="connect-data-2.js"></script><script src="connect-1.js"></script><script src="cram-data-1.js"></script><script src="cram-1.js"></script></head>
 <body>
 <div class="wrap">
   <header class="hero">
@@ -443,7 +443,7 @@ const LABS=[
   {id:"egg",t:"ไข่ & Ovulation"},
   {id:"cyc",t:"รอบเดือน"},
   {id:"fert",t:"ปฏิสนธิ & ฝังตัว"},
-  {id:"grow",t:"การเจริญของทารก"}, {id:"conn",t:"It all connected",n:"∞"}
+  {id:"grow",t:"การเจริญของทารก"}, {id:"conn",t:"It all connected",n:"∞"}, {id:"cram",t:"สรุปกันตาย",n:"★"}
 ];
 const labNav=$("#labNav"), labView=$("#labView");
 labNav.innerHTML=LABS.map((l,i)=>`<button type="button" class="chip" role="tab" data-lab="${l.id}" aria-selected="false"><b>${l.n||i+1}</b>${esc(l.t)}</button>`).join("");
@@ -479,7 +479,7 @@ const SORT=[
   {t:"ไข่ + อสุจิ ในสัตว์ชั้นสูง (คน กบ)",a:3,w:"ไข่ใหญ่ ไม่เคลื่อนที่ อสุจิเล็กมีหาง รูปร่างและขนาดต่างกัน จึงเป็น oogamete",s:9}
 ];
 const BINS=["ไม่อาศัยเพศ (asexual)","อาศัยเพศ · isogamete","อาศัยเพศ · anisogamete","อาศัยเพศ · oogamete"];
-const BUILD={}; BUILD.conn=el=>CX.render(el,CXD.s12,{accent:"#4A3591",href:id=>"#lab-"+id});
+const BUILD={}; BUILD.conn=el=>CX.render(el,CXD.s12,{accent:"#4A3591",href:id=>"#lab-"+id}); BUILD.cram=el=>CRAM.render(el,CRD.s12,{accent:"#4A3591",key:"s12"});
 BUILD.rep=function(el){
   el.innerHTML=`
   <div class="vh"><h2>การสืบพันธุ์ 2 แบบ</h2><p class="lede">สัตว์และพืชเพิ่มจำนวนได้ 2 วิธี ดูความต่างก่อน แล้วลองจัดหมวดตัวอย่างจากเอกสาร ${SL(3)}${SL(9)}</p></div>
